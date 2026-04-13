@@ -1,0 +1,33 @@
+[
+  {
+    "id": 1,
+    "name": "Морковь",
+    "description": "Свежая фермерская морковь, сладкая и сочная.",
+    "image": "https://picsum.photos/200/150?random=1",
+    "shop_prices": [
+      { "shop_id": 1, "price": 45 },
+      { "shop_id": 2, "price": 50 },
+      { "shop_id": 3, "price": 42 }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Масло сливочное",
+    "description": "82.5% жирности, натуральное.",
+    "image": "https://picsum.photos/200/150?random=2",
+    "shop_prices": [
+      { "shop_id": 2, "price": 120 },
+      { "shop_id": 3, "price": 115 }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Хлеб",
+    "description": "Свежий пшеничный хлеб.",
+    "image": "https://picsum.photos/200/150?random=3",
+    "shop_prices": [
+      { "shop_id": 1, "price": 35 },
+      { "shop_id": 3, "price": 30 }
+    ]
+  }
+]

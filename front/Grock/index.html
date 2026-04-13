@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сравнение цен • Vue 3 SPA</title>
+  <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap');
+
+    :root {
+      --accent: #10b981;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f8fafc;
+      color: #1e2937;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 1.25rem;
+      color: #64748b;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      background: white;
+      padding: 24px;
+      border-radius: 20px;
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+      margin-bottom: 40px;
+      align-items: end;
+    }
+
+    .filters {
+      flex: 1;
+    }
+
+    .filters h3 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .shop-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .shop-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .shop-label:hover {
+      background: #f1f5f9;
+      transform: translateY(-1px);
+    }
+
+    .shop-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .shop-label img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .shop-label span {
+      font-weight: 500;
+      font-size: 1rem;
+    }
+
+    .sort-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sort-block label {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .sort-block select {
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      background: white;
+      min-width: 240px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 80px 20px;
+      font-size: 1.5rem;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 28px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 25px 25px 30px -10px rgb(16 185 129 / 0.15);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    .card-body h2 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      color: #1e2937;
+    }
+
+    .card-body p {
+      color: #64748b;
+      margin-bottom: 24px;
+      font-size: 1.05rem;
+    }
+
+    .prices-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      transition: all 0.2s;
+    }
+
+    .price-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .price-item img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .price-item .shop-name {
+      flex: 1;
+      font-weight: 500;
+      font-size: 1.1rem;
+    }
+
+    .price-item .price {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 80px 40px;
+      background: white;
+      border-radius: 20px;
+      font-size: 1.3rem;
+      color: #64748b;
+      grid-column: 1 / -1;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 640px) {
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+      .controls {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="container">
+    <!-- Vue будет рендерить сюда -->
+  </div>
+
+  <script>
+    const { createApp } = Vue
+
+    const App = {
+      setup() {
+        // Реактивные данные
+        const products = Vue.ref([])
+        const shops = Vue.ref([])
+        const loading = Vue.ref(true)
+        const selectedShopIds = Vue.ref([])
+        const sortOption = Vue.ref('minPrice')
+        const placeholderImage = 'https://picsum.photos/id/870/400/300?text=Нет+фото'
+
+        // Карта магазинов для быстрого доступа
+        const shopMap = Vue.computed(() => {
+          const map = {}
+          shops.value.forEach(shop => {
+            map[shop.id] = shop
+          })
+          return map
+        })
+
+        // Отфильтрованные и отсортированные товары
+        const visibleProducts = Vue.computed(() => {
+          let list = [...products.value]
+
+          // Фильтр по выбранным магазинам
+          const hasFilter = selectedShopIds.value.length > 0
+          if (hasFilter) {
+            list = list.filter(product =>
+              product.shop_prices.some(price => selectedShopIds.value.includes(price.shop_id))
+            )
+          }
+
+          // Оставляем только цены из выбранных магазинов
+          list = list.map(product => {
+            let filteredPrices = product.shop_prices
+            if (hasFilter) {
+              filteredPrices = product.shop_prices.filter(price =>
+                selectedShopIds.value.includes(price.shop_id)
+              )
+            }
+            return {
+              ...product,
+              shop_prices: filteredPrices
+            }
+          }).filter(product => product.shop_prices.length > 0)
+
+          // Сортировка
+          if (sortOption.value === 'minPrice') {
+            list.sort((a, b) => {
+              const minA = Math.min(...a.shop_prices.map(p => p.price))
+              const minB = Math.min(...b.shop_prices.map(p => p.price))
+              return minA - minB
+            })
+          } else if (sortOption.value === 'name') {
+            list.sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+          }
+
+          return list
+        })
+
+        // Обработчик ошибки загрузки изображения товара
+        const handleImageError = (e) => {
+          e.target.src = placeholderImage
+        }
+
+        // Загрузка данных при старте
+        const loadData = async () => {
+          try {
+            // Имитация fetch из public/data (в реальном Vite-проекте)
+            // Здесь данные встроены для работы «из коробки» без сервера
+            const productsData = [
+              {
+                "id": 1,
+                "name": "Морковь",
+                "description": "Свежая фермерская морковь, сладкая и сочная.",
+                "image": "https://picsum.photos/id/292/400/300",
+                "shop_prices": [
+                  { "shop_id": 1, "price": 45 },
+                  { "shop_id": 2, "price": 50 },
+                  { "shop_id": 3, "price": 42 }
+                ]
+              },
+              {
+                "id": 2,
+                "name": "Масло сливочное",
+                "description": "82.5% жирности, натуральное.",
+                "image": "https://picsum.photos/id/870/400/300",
+                "shop_prices": [
+                  { "shop_id": 2, "price": 120 },
+                  { "shop_id": 3, "price": 115 }
+                ]
+              },
+              {
+                "id": 3,
+                "name": "Яблоки",
+                "description": "Красные сочные яблоки Гренни Смит из сада.",
+                "image": "https://picsum.photos/id/1005/400/300",
+                "shop_prices": [
+                  { "shop_id": 1, "price": 85 },
+                  { "shop_id": 3, "price": 78 }
+                ]
+              },
+              {
+                "id": 4,
+                "name": "Молоко",
+                "description": "Цельное молоко 3.2% жирности, 1 литр.",
+                "image": "https://picsum.photos/id/133/400/300",
+                "shop_prices": [
+                  { "shop_id": 1, "price": 68 },
+                  { "shop_id": 2, "price": 72 }
+                ]
+              }
+            ]
+
+            const shopsData = [
+              { "id": 1, "name": "Пятёрочка", "icon": "https://picsum.photos/id/29/60/60" },
+              { "id": 2, "name": "Магнит", "icon": "https://picsum.photos/id/201/60/60" },
+              { "id": 3, "name": "Лента", "icon": "https://picsum.photos/id/1009/60/60" }
+            ]
+
+            products.value = productsData
+            shops.value = shopsData
+          } catch (err) {
+            console.error('Ошибка загрузки:', err)
+          } finally {
+            loading.value = false
+          }
+        }
+
+        // Монтирование
+        Vue.onMounted(() => {
+          loadData()
+        })
+
+        return {
+          products,
+          shops,
+          loading,
+          selectedShopIds,
+          sortOption,
+          shopMap,
+          visibleProducts,
+          handleImageError,
+          placeholderImage
+        }
+      },
+      template: `
+        <header>
+          <h1>Сравнение цен</h1>
+          <p>Лучшие предложения из Пятёрочки, Магнита и Ленты</p>
+        </header>
+
+        <div class="controls">
+          <!-- Фильтры по магазинам -->
+          <div class="filters">
+            <h3>Выберите магазины</h3>
+            <div class="shop-list">
+              <label v-for="shop in shops" :key="shop.id" class="shop-label">
+                <input 
+                  type="checkbox" 
+                  :value="shop.id" 
+                  v-model="selectedShopIds"
+                >
+                <img :src="shop.icon" :alt="shop.name">
+                <span>{{ shop.name }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Сортировка -->
+          <div class="sort-block">
+            <label>Сортировать по</label>
+            <select v-model="sortOption">
+              <option value="minPrice">Минимальной цене ↑</option>
+              <option value="name">Названию (А-Я)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Состояние загрузки -->
+        <div v-if="loading" class="loading">
+          <div class="spinner"></div>
+          Загрузка товаров...
+        </div>
+
+        <!-- Сетка товаров -->
+        <div v-else class="products-grid">
+          <div 
+            v-for="product in visibleProducts" 
+            :key="product.id" 
+            class="product-card"
+          >
+            <img 
+              :src="product.image" 
+              :alt="product.name"
+              class="product-image"
+              @error="handleImageError"
+            >
+            <div class="card-body">
+              <h2>{{ product.name }}</h2>
+              <p>{{ product.description }}</p>
+
+              <div class="prices-title">
+                Цены в магазинах
+              </div>
+
+              <div 
+                v-for="price in product.shop_prices" 
+                :key="price.shop_id"
+                class="price-item"
+              >
+                <img 
+                  :src="shopMap[price.shop_id].icon" 
+                  :alt="shopMap[price.shop_id].name"
+                >
+                <div class="shop-name">{{ shopMap[price.shop_id].name }}</div>
+                <div class="price">{{ price.price }} ₽</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Нет результатов -->
+          <div v-if="visibleProducts.length === 0" class="no-results">
+            😕 По выбранным магазинам товаров не найдено.<br>
+            Снимите некоторые галочки или выберите все магазины.
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:60px; color:#64748b; font-size:0.9rem;">
+          Vue 3 • Composition API • SPA • Полностью работает из одного HTML-файла
+        </div>
+      `
+    }
+
+    // Запуск приложения
+    createApp(App).mount('#app')
+  </script>
+</body>
+</html>
